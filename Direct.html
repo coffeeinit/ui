@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Direct</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f4f8;--surface:#fff;--ink:#0e0f13;--sub:#6b7280;--pill:#f0f1f5;--frame:#0e0f13;--blue:#4f6bff;--green:#22c55e;--shadow:0 4px 14px rgba(20,30,60,.12);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0c10;--surface:#000;--ink:#f5f6f8;--sub:#9aa0ab;--pill:#1b1d23;--frame:#2a2d35;--shadow:0 4px 14px rgba(0,0,0,.5)}}
+:root[data-theme="dark"]{--bg:#0b0c10;--surface:#000;--ink:#f5f6f8;--sub:#9aa0ab;--pill:#1b1d23;--frame:#2a2d35;--shadow:0 4px 14px rgba(0,0,0,.5)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+.phone{width:390px;height:min(780px,96vh);background:var(--surface);border:3px solid var(--frame);border-radius:46px;overflow:hidden;position:relative}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--surface);transition:transform .3s cubic-bezier(.3,.8,.3,1)}
+#chat{transform:translateX(100%)}
+.phone.open #chat{transform:none}
+.phone.open #home{transform:translateX(-25%)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:30px 20px 0;flex:none}
+.top button{display:grid;place-items:center}
+.logo{font-family:Quicksand,Inter,sans-serif;font-weight:700;font-size:30px;letter-spacing:-.5px}
+.search{margin:18px 20px 0;height:44px;border-radius:22px;background:var(--pill);display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--sub);font-size:16px;flex:none}
+.search input{border:0;background:none;outline:0;font:inherit;color:var(--ink);width:100%}
+.search input::placeholder{color:var(--sub)}
+.notes{display:flex;gap:16px;padding:44px 20px 0;overflow-x:auto;scrollbar-width:none;flex:none}
+.notes::-webkit-scrollbar{display:none}
+.note{flex:none;width:73px;display:flex;flex-direction:column;align-items:center;position:relative}
+.bubble{position:absolute;top:-34px;left:-2px;max-width:94px;min-width:52px;background:var(--surface);box-shadow:var(--shadow);border-radius:18px;padding:7px 11px;font-size:12px;line-height:1.2;text-align:center;font-weight:500}
+.bubble.ph{color:var(--sub)}
+.bubble::before{content:"";position:absolute;left:14px;bottom:-7px;width:7px;height:7px;border-radius:50%;background:var(--surface);box-shadow:var(--shadow)}
+.bubble::after{content:"";position:absolute;left:15px;bottom:-5px;width:5px;height:5px;border-radius:50%;background:var(--surface)}
+.av{border-radius:50%;overflow:hidden;position:relative;flex:none}
+.av svg{position:absolute;inset:0;width:100%;height:100%}
+.note .av{width:73px;height:73px}
+.note span{margin-top:8px;font-size:13px;white-space:nowrap}
+.note.me span{color:var(--sub)}
+.sec{display:flex;justify-content:space-between;align-items:center;padding:28px 20px 10px;flex:none}
+.sec b{font-size:17px;font-weight:600}
+.sec span{color:var(--sub);font-weight:500;font-size:15px}
+.list{flex:1;overflow-y:auto;scrollbar-width:none;padding-top:18px}
+.list::-webkit-scrollbar{display:none}
+.row{display:flex;align-items:center;gap:14px;padding:9px 20px;cursor:pointer;width:100%;text-align:left}
+.row:active{background:var(--pill)}
+.pf{position:relative;width:54px;height:54px;flex:none}
+.pf .av{width:54px;height:54px}
+.dot{position:absolute;right:0;bottom:0;width:14px;height:14px;border-radius:50%;background:var(--green);border:2.5px solid var(--surface)}
+.txt{flex:1;min-width:0}
+.txt .n{font-size:16px;font-weight:600}
+.txt .m{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.txt .m i{font-style:normal;font-weight:400;color:var(--sub)}
+.row.read .m,.row.read .n{font-weight:400}
+.row.read .m{color:var(--sub)}
+.unread{width:9px;height:9px;border-radius:50%;background:var(--blue);margin-right:6px;flex:none}
+.row.read .unread{visibility:hidden}
+/* chat */
+.chead{display:flex;align-items:center;gap:12px;padding:30px 14px 12px 10px;border-bottom:1px solid var(--pill);flex:none}
+.chead .av{width:40px;height:40px}
+.chead b{display:block;font-size:16px;font-weight:600}
+.chead small{color:var(--sub);font-size:12px}
+.chead .sp{flex:1}
+.msgs{flex:1;overflow-y:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:6px;scrollbar-width:none}
+.msgs::-webkit-scrollbar{display:none}
+.day{align-self:center;color:var(--sub);font-size:12px;margin:4px 0 8px}
+.b{max-width:78%;padding:9px 14px;border-radius:20px;font-size:15px;line-height:1.35;background:var(--pill);align-self:flex-start;border-bottom-left-radius:6px}
+.b.me{align-self:flex-end;background:var(--blue);color:#fff;border-radius:20px;border-bottom-right-radius:6px}
+.b small{display:block;font-size:11px;color:var(--sub);margin-bottom:2px;font-weight:600}
+.compose{display:flex;gap:10px;align-items:center;padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px));flex:none}
+.compose label{flex:1;background:var(--pill);border-radius:22px;height:44px;display:flex;align-items:center;padding:0 16px}
+.compose input{border:0;background:none;outline:0;font:inherit;font-size:15px;color:var(--ink);width:100%}
+.send{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center}
+#settings,#activity{transform:translateX(100%)}
+.phone.s #settings,.phone.a #activity{transform:none}
+.phone.s #home,.phone.a #home{transform:translateX(-25%)}
+.nav{display:flex;align-items:center;gap:10px;padding:30px 14px 10px 10px;flex:none}
+.nav h2{font-size:22px;font-weight:600}
+.scroll{flex:1;overflow-y:auto;scrollbar-width:none;padding-bottom:24px}
+.scroll::-webkit-scrollbar{display:none}
+.card{display:flex;align-items:center;gap:16px;padding:12px 20px 8px}
+.card b{font-size:20px;font-weight:600;display:block}
+.card small{color:var(--sub);font-size:14px}
+.grp{padding:22px 20px 6px;color:var(--sub);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.kv{display:flex;align-items:center;gap:16px;padding:11px 20px;width:100%;text-align:left}
+.kv>svg{color:var(--sub);flex:none}
+.kv .k{font-size:16px}
+.kv small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
+.kv .go{margin-left:auto;color:var(--sub);display:grid}
+.kv .go svg{width:20px;height:20px}
+.kv .tm{margin:0 0 0 auto;white-space:nowrap}
+.lo{margin-left:auto;color:#ef4444;font-size:14px;font-weight:500}
+.lnk>svg,.lnk .k{color:var(--blue)}
+.red>svg,.red .k,.miss .k{color:#ef4444}
+.miss small{color:#ef4444}
+.tabs{display:flex;padding:4px 20px 8px;gap:8px;flex:none}
+.tabs button{flex:1;height:38px;border-radius:19px;background:var(--pill);font-weight:500;font-size:14px;color:var(--sub)}
+.tabs button.on{background:var(--ink);color:var(--surface)}
+.who{display:flex;align-items:center;gap:12px;text-align:left}
+.chead>svg{cursor:pointer;flex:none}
+#contact{transform:translateX(100%)}
+.phone.ct #contact{transform:none}
+.hero{display:flex;flex-direction:column;align-items:center;padding:8px 20px 14px;gap:6px}
+.hero b{font-size:22px;font-weight:600}
+.hero small{color:var(--sub);font-size:15px}
+.acts{display:flex;gap:10px;padding:6px 20px}
+.acts button{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0;border-radius:16px;background:var(--pill);color:var(--blue);font-size:13px;font-weight:500}
+.media{display:flex;gap:8px;padding:6px 20px 10px}
+.media .av{border-radius:12px}
+#call{display:none;background:#0b0c10;color:#fff;align-items:center;justify-content:center;gap:8px}
+.phone.cl #call{display:flex}
+#cnm{font-size:24px;font-weight:600;margin-top:14px}
+#call small{color:#9aa0ab;font-size:15px}
+.ce button{width:64px;height:64px;border-radius:50%;background:#ef4444;display:grid;place-items:center;color:#fff;margin-top:56px}
+.card{width:100%;text-align:left}
+.card .go{margin-left:auto;color:var(--sub);display:grid}
+.card .go svg{width:20px;height:20px}
+#profile{transform:translateX(100%)}
+.phone.pr #profile{transform:none}
+#devices,#qr{transform:translateX(100%)}
+.phone.ld #devices,.phone.qr #qr{transform:none}
+.dic{width:72px;height:72px;border-radius:50%;background:var(--pill);display:grid;place-items:center;color:var(--blue)}
+.dic svg{width:32px;height:32px}
+.hero .c{text-align:center;max-width:280px;line-height:1.4}
+.pad{padding:6px 20px}
+.pill{width:100%;height:46px;border-radius:23px;background:var(--blue);color:#fff;font-weight:600;font-size:15px}
+.qcard{margin:8px 20px 14px;padding:24px 22px;border-radius:28px;background:var(--pill);display:flex;flex-direction:column;align-items:center;gap:4px}
+.qcard b{font-size:20px;font-weight:600;margin-top:8px}
+.qcard small{color:var(--sub);font-size:14px}
+.qbox{background:#fff;border-radius:18px;padding:16px;width:240px;margin:14px 0 10px}
+.qbox svg{width:100%;height:auto;display:block}
+#tfa,#privacy{transform:translateX(100%)}
+.phone.tf #tfa,.phone.pv #privacy{transform:none}
+.kv .ad{margin:0 0 0 auto;color:var(--blue);font-size:12px;border:1px solid var(--blue);border-radius:8px;padding:2px 7px;display:inline-block}
+.kv .gi{font-size:22px;width:24px;text-align:center}
+.kv .ok{margin-left:auto;color:var(--green);display:grid}
+.kv .ok svg{width:20px;height:20px}
+.nt{padding:4px 20px 8px;color:var(--sub);font-size:13px;line-height:1.45}
+.sw{margin-left:auto;width:44px;height:26px;border-radius:13px;background:var(--pill);box-shadow:inset 0 0 0 1px rgba(128,128,128,.35);position:relative;flex:none}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.sw.on{background:var(--blue)}
+.sw.on::after{left:21px}
+.card .qi{margin-left:auto;width:42px;height:42px;border-radius:50%;background:var(--pill);display:grid;place-items:center;color:var(--blue);flex:none}
+.card .qi svg{width:22px;height:22px}
+.card .cv2{display:inline-grid;vertical-align:middle;color:var(--sub);margin-left:2px}
+.card .cv2 svg{width:16px;height:16px}
+.card:active{background:var(--pill)}
+.card:active .qi{background:var(--surface)}
+@media (hover:hover){.card:hover{background:var(--pill)}.card:hover .qi{background:var(--surface)}}
+#sub{transform:translateX(100%)}
+.phone.sg #sub{transform:none}
+.msgs{background:var(--wp,transparent)}
+.b{font-size:var(--fs,15px)}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:6px 20px 12px;gap:2px}
+.bar i{display:block}
+.lg2{display:flex;flex-wrap:wrap;gap:6px 16px;padding:0 20px;font-size:13px;color:var(--sub)}
+.lg2 u{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.kv .clr{color:#ef4444;font-weight:500;margin-top:6px;font-size:13px}
+.card:hover,.card:active{background:transparent}
+.card:hover .qi,.card:active .qi{background:var(--pill)}
+.sc{margin:6px 16px 0;padding:20px;border-radius:22px;background:var(--pill)}
+.sc>b{display:block;font-size:34px;font-weight:600;letter-spacing:-.5px}
+.sc .sub{color:var(--sub);font-size:14px;margin-top:2px}
+.sc .bar{margin:16px 0 14px}
+.lg3{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:13px;color:var(--sub)}
+.lg3 b{font-size:13px;font-weight:600;color:var(--ink)}
+.lg3 u,.chips u{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.sc .pill2{margin-top:16px;width:100%;height:42px;border-radius:21px;background:var(--surface);color:var(--blue);font-weight:600;font-size:14px}
+.seg{display:flex;margin:16px 16px 6px;padding:3px;border-radius:12px;background:var(--pill)}
+.seg button{flex:1;height:34px;border-radius:10px;font-size:14px;font-weight:500;color:var(--sub)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.gc{margin:0 16px;border-radius:18px;background:var(--pill);overflow:hidden}
+.gc>*+*{border-top:1px solid var(--surface)}
+.gc .kv{padding:12px 16px}
+.gc .sw{background:var(--surface)}
+.gc .sw.on{background:var(--blue)}
+.sr{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px 16px}
+.sm{flex:1;min-width:0}
+.sl{display:flex;justify-content:space-between;gap:8px;font-size:15px;font-weight:500}
+.sl .sz{color:var(--sub);font-weight:400;font-size:14px;white-space:nowrap}
+.sub2{color:var(--sub);font-size:13px;margin-top:2px}
+.mb{height:5px;border-radius:3px;background:var(--surface);margin-top:8px;overflow:hidden}
+.mb i{display:block;height:100%;border-radius:3px;background:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px;color:var(--sub)}
+.clb{display:inline-block;margin-top:10px;color:#ef4444;font-size:13px;font-weight:500}
+.stats{display:flex;gap:10px;padding:6px 16px}
+.st{flex:1;background:var(--pill);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.st svg{color:var(--blue);width:22px;height:22px}
+.st b{font-size:20px;font-weight:600}
+.st small{color:var(--sub);font-size:13px}
+#cinfo{transform:translateX(100%)}
+.phone.ci #cinfo{transform:none}
+#call{z-index:9}
+@media (max-width:480px){body{display:block;background:var(--surface)}.phone{width:100%;height:100%;border:0;border-radius:0}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="p" viewBox="0 0 100 100"><circle cx="50" cy="38" r="17"/><path d="M14 100c0-24 16-38 36-38s36 14 36 38z"/></symbol>
+<symbol id="g" viewBox="0 0 100 100"><circle cx="36" cy="38" r="13"/><circle cx="66" cy="42" r="11"/><path d="M8 88c0-18 12-28 28-28s28 10 28 28zM60 88c0-10 3-17 8-20 14-1 26 6 26 20z"/></symbol>
+</defs></svg>
+
+<main class="phone" id="phone">
+  <div class="screen" id="home">
+    <header class="top">
+      <button aria-label="Activity" id="act"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 20.5s-8-4.9-8-10.7A4.4 4.4 0 0 1 8.4 5.5c1.4 0 2.6.7 3.6 2 1-1.3 2.2-2 3.6-2A4.4 4.4 0 0 1 20 9.8c0 5.8-8 10.7-8 10.7z"/></svg></button>
+      <div class="logo">Direct</div>
+      <button aria-label="Your profile" id="me"></button>
+    </header>
+    <label class="search">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="q" placeholder="Search" autocomplete="off">
+    </label>
+    <section class="list" id="list"></section>
+  </div>
+
+  <div class="screen" id="chat">
+    <div class="chead">
+      <button id="back" aria-label="Back"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class='who' id='who'><span id='cav'></span>
+      <div><b id='cn'></b><small id='cs'></small></div></button>
+      <div class='sp'></div><svg id='cv' width='26' height='26' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z'/></svg>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="12" height="11" rx="3"/><path d="m15 11 6-3.5v9L15 13z"/></svg>
+    </div>
+    <div class="msgs" id="msgs"></div>
+    <form class="compose" id="f" onsubmit="return false">
+      <label><input id="t" placeholder="Message…" autocomplete="off"></label>
+      <button class="send" id="s" aria-label="Send"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    </form>
+  </div>
+  <div class='screen' id='settings'><div class='nav'><button class='bk' aria-label='Back'><svg width='30' height='30' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 5l-7 7 7 7'/></svg></button><h2>Settings</h2></div><div class='scroll' id='sb'></div></div>
+  <div class='screen' id='activity'><div class='nav'><button class='bk' aria-label='Back'><svg width='30' height='30' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 5l-7 7 7 7'/></svg></button><h2>Activity</h2></div><div class='tabs' id='tb'><button class='on' data-t='n'>Notifications</button><button data-t='c'>Calls</button></div><div class='scroll' id='ab'></div></div>
+  <div class='screen' id='contact'><div class='nav'><button id='cbk' aria-label='Back'><svg width='30' height='30' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 5l-7 7 7 7'/></svg></button><h2>Contact info</h2></div><div class='scroll' id='cb2'></div></div>
+  <div class='screen' id='call'><div id='cw'></div><b id='cnm'></b><small id='cst'></small><div class='ce'><button id='end' aria-label='End call'><svg width='28' height='28' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' style='transform:rotate(135deg)'><path d='M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z'/></svg></button></div></div>
+  <div class='screen' id='profile'><div class='nav'><button id='pbk' aria-label='Back'><svg width='30' height='30' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 5l-7 7 7 7'/></svg></button><h2>Account</h2></div><div class='scroll' id='pb'></div></div>
+  <div class='screen' id='devices'><div class='nav'><button id='dbk' aria-label='Back'><svg width='30' height='30' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 5l-7 7 7 7'/></svg></button><h2>Linked devices</h2></div><div class='scroll' id='dv'></div></div>
+  <div class='screen' id='qr'><div class='nav'><button id='qbk' aria-label='Back'><svg width='30' height='30' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 5l-7 7 7 7'/></svg></button><h2>QR code</h2></div><div class='scroll' id='qb'></div></div>
+  <div class='screen' id='tfa'><div class='nav'><button id='tbk' aria-label='Back'><svg width='30' height='30' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 5l-7 7 7 7'/></svg></button><h2>Two-step verification</h2></div><div class='scroll' id='tb2'></div></div>
+  <div class='screen' id='privacy'><div class='nav'><button id='vbk' aria-label='Back'><svg width='30' height='30' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 5l-7 7 7 7'/></svg></button><h2>Privacy</h2></div><div class='scroll' id='pv2'></div></div>
+  <div class='screen' id='sub'><div class='nav'><button id='gbk' aria-label='Back'><svg width='30' height='30' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 5l-7 7 7 7'/></svg></button><h2 id='sh'></h2></div><div class='scroll' id='sbd'></div></div>
+  <div class='screen' id='cinfo'><div class='nav'><button id='cibk' aria-label='Back'><svg width='30' height='30' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 5l-7 7 7 7'/></svg></button><h2>Call info</h2></div><div class='scroll' id='ci'></div></div>
+</main>
+
+<script>
+var tones=[["#f6c9a8","#b8704a","#3a2418"],["#f3e0c6","#c9a27a","#8a6a45"],["#c7cfd9","#6e7b8c","#20242c"],["#f2b8c6","#c8566f","#4a1a28"],["#c9e3d4","#4f9a78","#173a2a"],["#d7cdf5","#7a63d1","#241a52"],["#f7d9a0","#d99a2b","#4d3208"],["#bcd9f2","#3f83c4","#10304f"]];
+function av(i,s,grp){var t=tones[i%8];return '<div class="av" style="width:'+s+'px;height:'+s+'px;background:linear-gradient(160deg,'+t[0]+','+t[1]+')">'+(grp&&grp.length>1?'<span style="position:absolute;inset:0;display:grid;place-items:center;font-size:'+Math.round(s*.52)+'px">'+grp+'</span>':'<svg style="color:'+t[2]+'" fill="currentColor" opacity=".85"><use href="#p"/></svg>')+'</div>'}
+var $=function(i){return document.getElementById(i)};
+$("me").innerHTML=av(3,36);
+var chats=[
+{n:"Weekend Crew",g:"🏖️",a:0,on:1,u:1,w:"now",sub:"Leo, Felix, you",msgs:[["Leo","yo are we still on for friday?"],["Felix","yes!! booked the court"],["Felix","Felix sent a video"]]},
+{n:"HS sports chat \u{1F3C0}",g:"🏀",a:6,on:1,u:1,w:"now",sub:"12 members",msgs:[["Coach Dee","practice moved to 5pm"],["Marco","works for me"],["Ana","can’t make it, sorry!"],["Marco","bring water bottles"]]},
+{n:"Chloe Durand",a:1,u:0,w:"2h",sub:"Active 2h ago",msgs:[["Chloe","did you hear the new track?"],["me","not yet, send it"],["Chloe","see you tomorrow!"]]},
+{n:"Ana Fischer",a:5,u:0,w:"5h",sub:"Active 5h ago",msgs:[["Ana","pancakes tomorrow?"],["me","always"],["Ana","haha send me the recipe"]]},
+{n:"Leo",a:0,u:0,w:"1d",sub:"Active 1d ago",msgs:[["Leo","are we still on for friday?"],["me","yes, booking the court"],["Leo","perfect, see you there"]]},
+{n:"Felix",a:2,u:0,w:"1d",sub:"Active 1d ago",msgs:[["Felix","sent you the video"],["me","that was great"]]},
+{n:"Coach Dee",a:4,u:0,w:"2d",sub:"Active 2d ago",msgs:[["Coach Dee","practice moved to 5pm"],["me","got it, coach"]]},
+{n:"Marco",a:7,u:0,w:"3d",sub:"Active 3d ago",msgs:[["Marco","gym at 6?"],["me","yes, see you there"]]}];
+var cur=null;
+function last(c){var m=c.msgs[c.msgs.length-1];return (c.g&&m[0]!="me"?m[0]+": ":m[0]=="me"?"You: ":"")+m[1]}
+function render(f){
+  $("list").innerHTML=chats.map(function(c,k){if(c.n.toLowerCase().indexOf(f)<0)return"";
+    var lm=c.u&&c.w=="now"?(k==0?"Felix sent a video":"4 new messages"):last(c);
+    return '<button class="row'+(c.u?'':' read')+'" data-k="'+k+'"><div class="pf">'+av(c.a,54,c.g)+(c.on?'<i class="dot"></i>':'')+'</div><div class="txt"><div class="n">'+c.n+'</div><div class="m">'+lm+' <i>\u00b7 '+c.w+'</i></div></div><span class="unread"></span></button>'}).join("");
+}
+function bubbles(){var c=chats[cur];$("msgs").innerHTML='<div class="day">Today</div>'+c.msgs.map(function(m){var me=m[0]=="me";return '<div class="b'+(me?' me':'')+'">'+(c.g&&!me?'<small>'+m[0]+'</small>':'')+m[1]+'</div>'}).join("");$("msgs").scrollTop=1e6}
+function open(k){cur=k;var c=chats[k];c.u=0;$("cav").innerHTML=av(c.a,40,c.g);$("cn").textContent=c.n;$("cs").textContent=c.on&&!c.g?"Active now":c.sub;bubbles();$("phone").classList.add("open");render($("q").value.toLowerCase())}
+function send(){var v=$("t").value.trim();if(!v||cur===null)return;var c=chats[cur],k=cur;c.msgs.push(["me",v]);c.w="now";$("t").value="";bubbles();render($("q").value.toLowerCase());
+  setTimeout(function(){c.msgs.push([c.g?c.n.split(",")[0].split(" ")[0]:c.n.split(" ")[0],["haha nice","okay!","sounds good","love that","on my way"][Math.floor(Math.random()*5)]]);if(cur===k)bubbles();render($("q").value.toLowerCase())},1100)}
+$("list").addEventListener("click",function(e){var r=e.target.closest(".row");if(r)open(+r.dataset.k)});
+$("back").onclick=function(){$("phone").classList.remove("open");cur=null};
+$("s").onclick=send;$("t").addEventListener("keydown",function(e){if(e.key=="Enter"&&SG.es){e.preventDefault();send()}});
+$("q").addEventListener("input",function(e){render(e.target.value.toLowerCase())});
+function I(p){return `<svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'>${p}</svg>`}
+var P={u:`<circle cx='12' cy='8' r='4'/><path d='M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7'/>`,ph:`<path d='M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z'/>`,cal:`<rect x='4' y='5' width='16' height='15' rx='2'/><path d='M4 10h16M9 3v4M15 3v4'/>`,lk:`<rect x='5' y='11' width='14' height='9' rx='2'/><path d='M8 11V8a4 4 0 0 1 8 0v3'/>`,lp:`<rect x='4' y='5' width='16' height='11' rx='2'/><path d='M2 20h20'/>`,bl:`<path d='M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z'/><path d='M10 21h4'/>`,ch:`<path d='M4 5h16v11H9l-5 4z'/>`,sh:`<path d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'/>`,db:`<path d='M4 7c0-2 16-2 16 0v10c0 2-16 2-16 0z'/><path d='M4 12c0 2 16 2 16 0'/>`,hp:`<circle cx='12' cy='12' r='9'/><path d='M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17v.5'/>`,out:`<path d='M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9'/>`,go:`<path d='M9 5l7 7-7 7'/>`,vd:`<rect x='3' y='6.5' width='12' height='11' rx='3'/><path d='m15 11 6-3.5v9L15 13z'/>`,pl:`<path d='M12 5v14M5 12h14'/>`};
+function kv(ic,k,s,go,cls){return `<div class='kv ${cls||''}'>${I(P[ic])}<div><div class='k'>${k}</div>${s?`<small>${s}</small>`:''}</div>${go?`<span class='go'>${I(P.go)}</span>`:''}</div>`}
+var devs=[['Chrome · Windows','Last active today, 5:20 PM'],['Safari · macOS','Last active yesterday']];
+function rs(){$('sb').innerHTML=`<div class='card'>${av(3,68)}<div><b>Your Name</b><small>Hey there! I am using Direct.</small></div><span class='qi' data-qr='1' role='button' aria-label='My QR code'>${I(P.qr)}</span></div><button class='kv' data-acc='1'>${I(P.u)}<div><div class='k'>Account</div><small>Name, about, phone number</small></div><span class='go'>${I(P.go)}</span></button><button class='kv' data-tf='1'>${I(P.lk)}<div><div class='k'>Two-step verification</div><small>On · Required</small></div><span class='go'>${I(P.go)}</span></button><button class='kv' data-pv='1'>${I(P.sh)}<div><div class='k'>Privacy</div><small>Last seen, profile photo, read receipts</small></div><span class='go'>${I(P.go)}</span></button><button class='kv' data-ld='1'>${I(P.lp)}<div><div class='k'>Linked devices</div><small>${devs.length?devs.length+' active':'None'}</small></div><span class='go'>${I(P.go)}</span></button>${[['ch','Chats','Theme, wallpaper, chat history','c'],['bl','Notifications','Message, group and call tones','n'],['db','Storage and data','Network usage, auto-download','s'],['hp','Help','Help centre, contact us, privacy policy','h']].map(x=>`<button class='kv' data-st='${x[3]}'>${I(P[x[0]])}<div><div class='k'>${x[1]}</div><small>${x[2]}</small></div><span class='go'>${I(P.go)}</span></button>`).join('')}`}
+var calls=[['Chloe Durand',1,'in','Today, 10:42 AM',0],['Weekend Crew',0,'out','Today, 9:15 AM',1,1],['Ana Fischer',5,'miss','Yesterday, 8:03 PM',0],['Marco Ruiz',7,'out','Yesterday, 6:30 PM',1],['Jonas Klein',2,'in','Mon, 4:12 PM',0]];
+var nots=[['Chloe Durand',1,'liked your note','2m'],['Weekend Crew',0,'Felix sent a video','5m',1],['Jonas Klein',2,'reacted ❤️ to your message','1h'],['Ana Fischer',5,'mentioned you in HS sports chat','3h'],['Marco Ruiz',7,'started following your note','1d']];
+var tab='n';
+function ra(){$('tb').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));$('ab').innerHTML=tab=='n'?nots.map(n=>`<div class='kv'>${av(n[1],48,n[4]&&chats[0].g)}<div><div class='k'><b>${n[0]}</b> ${n[2]}</div></div><small class='tm'>${n[3]}</small></div>`).join(''):`<div class='nt'>Total talk time · ${TT()}</div>`+calls.map((c,i)=>`<button class='kv ${c[2]=='miss'?'miss':''}' data-ci='${i}'>${av(c[1],48,c[5]&&chats[0].g)}<div><div class='k'>${c[0]}</div><small>${c[2]=='out'?'↗':'↙'} ${c[3]} · ${DUR(i)}</small></div><span class='go' data-cb='${i}'>${I(c[4]?P.vd:P.ph)}</span></button>`).join('')}
+$('me').onclick=()=>{rs();$('phone').classList.add('s')};
+$('act').onclick=()=>{ra();$('phone').classList.add('a')};
+document.querySelectorAll('.bk').forEach(b=>b.onclick=()=>$('phone').classList.remove('s','a'));
+$('tb').onclick=e=>{var t=e.target.dataset.t;if(t){tab=t;ra()}};
+$('dv').onclick=e=>{var d=e.target.closest('[data-d]'),l=e.target.closest('[data-l]');if(d){devs.splice(+d.dataset.d,1);rd()}else if(l){devs.push(['Direct Web · Chrome','Logged in just now']);rd()}};
+var nums={2:'+91 98450 11223',3:'+91 90030 44551',4:'+91 98410 22765',5:'+91 97890 33412',6:'+91 99620 55018',7:'+91 94440 66290'};
+var mem={0:[['You',3,1],['Leo',0,1],['Felix',2]],1:[['You',3,1],['Coach Dee',4,1],['Marco',7],['Ana Fischer',5]]};
+function rc(){var c=chats[cur];$('cb2').innerHTML=`<div class='hero'>${av(c.a,96,c.g)}<b>${c.n}</b><small>${c.g?'Group · '+mem[cur].length+' members':nums[cur]}</small></div><div class='acts'><button data-x='a'>${I(P.ph)}<span>Audio</span></button><button data-x='v'>${I(P.vd)}<span>Video</span></button><button data-x='m'>${I(P.bl)}<span>Mute</span></button></div><div class='grp'>About</div>${kv('ch',c.g?'Say hi to the group. Keep it friendly.':'Hey there! I am using Direct.','')}${c.g?`<button class='kv' data-x='i'><span class='gi'>${c.g}</span><div><div class='k'>Group icon</div><small>Set by group admins · tap to change</small></div></button>`:''}`+(c.g?`<div class='grp'>${mem[cur].length} members</div>${mem[cur].map(m=>`<${m[0]=='You'?'div':'button'} class='kv' data-m='${m[0]}'>${av(m[1],40)}<div class='k'>${m[0]}</div>${m[2]?`<small class='ad'>Group admin</small>`:''}</${m[0]=='You'?'div':'button'}>`).join('')}`:`<div class='grp'>Phone number</div>${kv('ph',nums[cur],'Mobile')}`)+`<div class='grp'>Media, links and docs</div><div class='media'>${[0,1,2,3].map(i=>av(i+c.a+2,72)).join('')}</div>${kv('lk','Encryption','Messages are end-to-end encrypted',1)}${kv('bl','Mute notifications','',1)}${kv('out',c.g?'Exit group':'Block '+c.n,'','','red')}`}
+var tm;
+function call(k,c){$('cw').innerHTML=av(c.a,120,c.g);$('cnm').textContent=c.n;$('cst').textContent=(k=='v'?'Video':'Voice')+' calling…';$('phone').classList.add('cl');var s=0;clearInterval(tm);tm=setTimeout(function(){$('cst').textContent='00:00';tm=setInterval(function(){s++;$('cst').textContent='0'+Math.floor(s/60)+':'+('0'+s%60).slice(-2)},1000)},2000)}
+$('end').onclick=()=>{clearInterval(tm);$('phone').classList.remove('cl')};
+$('who').onclick=()=>{rc();$('phone').classList.add('ct')};
+$('cbk').onclick=()=>$('phone').classList.remove('ct');
+$('cv').onclick=()=>call('a',chats[cur]);
+document.querySelector('.chead>svg:last-child').onclick=()=>call('v',chats[cur]);
+$('cb2').onclick=e=>{var b=e.target.closest('[data-x]');if(!b)return;var x=b.dataset.x;if(x=='m'){var s=b.querySelector('span');s.textContent=s.textContent=='Mute'?'Muted':'Mute'}else if(x=='i'){var L=['🏖️','🏀','🎬','🎧','🍕','🌴'],c=chats[cur];c.g=L[(L.indexOf(c.g)+1)%L.length];rc();$('cav').innerHTML=av(c.a,40,c.g);render($('q').value.toLowerCase())}else call(x,chats[cur])};
+function rp(){$('pb').innerHTML=`<div class='hero'>${av(3,110)}</div><div class='grp'>Profile</div>${kv('u','Your Name','Name')}${kv('ch','Hey there! I am using Direct.','About')}${kv('ph','+91 98765 43210','Registered phone number')}${kv('cal','12 Mar 2024','Registered on')}${kv('ph','Change number','',1)}<div class='grp'>Account</div><button class='kv red' data-lo='1'>${I(P.out)}<div class='k'>Log out</div></button>`}
+$('sb').addEventListener('click',e=>{if(e.target.closest('[data-qr]')){rq();$('phone').classList.add('qr')}else if(e.target.closest('[data-p]')){rp();$('phone').classList.add('pr')}});
+$('pbk').onclick=()=>$('phone').classList.remove('pr');
+P.qr=`<rect x='4' y='4' width='6' height='6'/><rect x='14' y='4' width='6' height='6'/><rect x='4' y='14' width='6' height='6'/><path d='M14 14h2v2h-2zM18 14h2M14 18h2v2M18 18h2v2'/>`;
+function rd(){$('dv').innerHTML=`<div class='hero'><div class='dic'>${I(P.lp)}</div><b>Use Direct on other devices</b><small class='c'>Link devices to read and send messages. Your chats stay end-to-end encrypted.</small></div><div class='pad'><button class='pill' data-l='1'>Link a device</button></div><div class='grp'>Device status</div>${devs.length?devs.map((d,i)=>`<div class='kv'>${I(P.lp)}<div><div class='k'>${d[0]}</div><small>${d[1]}</small></div><button class='lo' data-d='${i}'>Log out</button></div>`).join('')+`<button class='kv red' data-a='1'>${I(P.out)}<div class='k'>Log out from all devices</div></button>`:`<div class='kv'><small>No linked devices</small></div>`}`}
+function qs(t){try{var q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag(6,0)}catch(e){return '<small>QR unavailable</small>'}}
+function rq(){var u='direct://add?phone=%2B919876543210&name=Your%20Name';$('qb').innerHTML=`<div class='qcard'>${av(3,64)}<b>Your Name</b><small>+91 98765 43210</small><div class='qbox'>${qs(u)}</div><small>Scan to add me on Direct</small></div><div class='pad'><button class='pill' id='qsh'>Share QR code</button></div>`;$('qsh').onclick=()=>{if(navigator.share)navigator.share({text:u}).catch(()=>{});else if(navigator.clipboard){navigator.clipboard.writeText(u).catch(()=>{});$('qsh').textContent='Copied'}}}
+var lo=0;
+$('sb').addEventListener('click',e=>{if(e.target.closest('[data-ld]')){rd();$('phone').classList.add('ld')}});
+$('dbk').onclick=()=>$('phone').classList.remove('ld');
+$('qbk').onclick=()=>$('phone').classList.remove('qr');
+$('pbk').addEventListener('click',()=>{lo=0});
+$('dv').addEventListener('click',e=>{if(e.target.closest('[data-a]')){devs.length=0;rd()}});
+$('pb').addEventListener('click',e=>{if(e.target.closest('[data-qr]')){rq();$('phone').classList.add('qr')}var b=e.target.closest('[data-lo]');if(b){if(!lo){lo=1;b.querySelector('.k').textContent='Tap again to confirm'}else{lo=0;devs.length=0;$('pb').innerHTML=`<div class='hero'><div class='dic'>${I(P.out)}</div><b>You’re logged out</b><small class='c'>Reload this page to sign in again.</small></div>`}}});
+P.ck=`<path d='M5 12l5 5 9-10'/>`;
+var ver={};
+function rt(){var cs=chats.filter(c=>!c.g);$('tb2').innerHTML=`<div class='hero'><div class='dic'>${I(P.sh)}</div><b>Two-step verification is on</b><small class='c'>It’s required for every account, so it can’t be turned off.</small></div><div class='grp'>Protection</div>${kv('lk','6-digit PIN','Needed to register this number again',1)}${kv('u','Recovery email','y***@mail.com',1)}${kv('ph','Registered number','+91 98765 43210')}<div class='grp'>Encryption</div><div class='kv'>${I(P.lk)}<div><div class='k'>End-to-end encryption</div><small>Always on · contact to contact</small></div><small class='tm'>On</small></div><div class='nt'>Messages and calls are secured between you and each contact. Only the two of you can read them, not even Direct. Verify a contact’s security code to confirm it.</div><div class='grp'>Verify contacts</div>${cs.map(c=>`<button class='kv' data-v='${c.n}'>${av(c.a,40)}<div><div class='k'>${c.n}</div><small>${ver[c.n]?'Verified':'Tap to verify security code'}</small></div>${ver[c.n]?`<span class='ok'>${I(P.ck)}</span>`:''}</button>`).join('')}`}
+var O=['Everyone','My contacts','Nobody'],pvs={ls:1,pp:1,ab:1,gr:1},tg={rr:1,sc:0};
+function rv(){var r=(k,t,s)=>`<button class='kv' data-o='${k}'><div><div class='k'>${t}</div><small>${s}</small></div><small class='tm'>${O[pvs[k]]}</small></button>`,w=(k,t,s)=>`<button class='kv' data-w='${k}'><div><div class='k'>${t}</div><small>${s}</small></div><span class='sw ${tg[k]?'on':''}'></span></button>`;$('pv2').innerHTML=`<div class='grp'>Who can see my personal info</div>${r('ls','Last seen and online','Hidden if you hide yours too')}${r('pp','Profile photo','Who can see your photo')}${r('ab','About','Who can see your about line')}${r('gr','Groups','Who can add you to groups')}<div class='grp'>Messaging</div>${w('rr','Read receipts','Blue ticks when messages are read')}${w('sc','Silence unknown callers','Calls from numbers not in your contacts')}<div class='grp'>Contacts</div>${kv('out','Blocked contacts','None',1)}${kv('lk','Disappearing messages','Off',1)}`}
+$('sb').addEventListener('click',e=>{if(e.target.closest('[data-tf]')){rt();$('phone').classList.add('tf')}else if(e.target.closest('[data-pv]')){rv();$('phone').classList.add('pv')}});
+$('tbk').onclick=()=>$('phone').classList.remove('tf');
+$('vbk').onclick=()=>$('phone').classList.remove('pv');
+$('tb2').addEventListener('click',e=>{var b=e.target.closest('[data-v]');if(b){ver[b.dataset.v]=!ver[b.dataset.v];rt()}});
+$('pv2').addEventListener('click',e=>{var o=e.target.closest('[data-o]'),w=e.target.closest('[data-w]');if(o){var k=o.dataset.o;pvs[k]=(pvs[k]+1)%3;rv()}else if(w){tg[w.dataset.w]=!tg[w.dataset.w];rv()}});
+$('cb2').addEventListener('click',e=>{var m=e.target.closest('[data-m]');if(!m)return;var k=chats.findIndex(c=>c.n==m.dataset.m);if(k>-1){$('phone').classList.remove('ct');open(k)}});
+var SG={th:0,wp:0,fs:1,es:1,ar:0,nt:1,vb:1,pr:1,gt:1,rt:0,rv:1,md:0,wf:0,lq:1,up:0,bk:0,cc:0},FQ=-1,PG='c';
+var CHO={th:['System','Light','Dark'],wp:['Default','Mint','Sand','Sky'],fs:['Small','Medium','Large'],nt:['Default','Chime','Pop','Silent'],gt:['Default','Chime','Pop','Silent'],rt:['Default','Classic','Soft'],md:['Photos','Photos and voice','Nothing'],wf:['All media','Photos','Nothing'],up:['Standard','HD']};
+var FQS=[['How do I link a device?','Open Settings, then Linked devices, then tap Link a device. You can log out of any device from the same page.'],['How do I verify a contact?','Open Settings, then Two-step verification, and tap a contact under Verify contacts.'],['How do I change my number?','Open your profile and tap Change number.'],['Who can change a group icon?','Only group admins. Open the group, tap its name, then tap Group icon.']];
+function so(k,t,s){return `<button class='kv' data-co='${k}'><div><div class='k'>${t}</div>${s?`<small>${s}</small>`:''}</div><small class='tm'>${CHO[k][SG[k]]}</small></button>`}
+function sw2(k,t,s){return `<button class='kv' data-cw='${k}'><div><div class='k'>${t}</div>${s?`<small>${s}</small>`:''}</div><span class='sw ${SG[k]?'on':''}'></span></button>`}
+function ap(){var r=document.documentElement;if(SG.th)r.setAttribute('data-theme',SG.th==1?'light':'dark');else r.removeAttribute('data-theme');r.style.setProperty('--wp',['','rgba(34,197,94,.10)','rgba(217,154,43,.12)','rgba(79,107,255,.10)'][SG.wp]);r.style.setProperty('--fs',['13px','15px','17px'][SG.fs])}
+function rg(){$('sh').textContent={c:'Chats',n:'Notifications',s:'Storage and data',h:'Help'}[PG];var h='';
+if(PG=='c')h=`<div class='grp'>Display</div>${so('th','Theme','')}${so('wp','Wallpaper','')}${so('fs','Font size','')}<div class='grp'>Chat settings</div>${sw2('es','Enter is send','Enter key sends your message')}${sw2('ar','Keep chats archived','Archived chats stay archived on new messages')}<div class='grp'>Chat backup</div><button class='kv' data-bk='1'>${I(P.db)}<div><div class='k'>Back up now</div><small>${SG.bk?'Backed up just now':'Last backup: Today, 2:00 AM'}</small></div></button>`;
+if(PG=='n')h=`<div class='grp'>Messages</div>${so('nt','Notification tone','')}${sw2('vb','Vibrate','')}${sw2('pr','Show previews','Message text in notifications')}<div class='grp'>Groups</div>${so('gt','Group tone','')}${sw2('rv','Reactions','Notify for reactions to your messages')}<div class='grp'>Calls</div>${so('rt','Ringtone','')}`;
+if(PG=='s')h=rgs();if(0)h=`<div class='hero'><b>1.8 GB</b><small>Used by Direct on this device</small></div><div class='bar'><i style='flex:820;background:#4f6bff'></i><i style='flex:640;background:#22c55e'></i><i style='flex:210;background:#f59e0b'></i><i style='flex:130;background:#ec4899'></i></div><div class='lg2'><span><u style='background:#4f6bff'></u>Photos 820 MB</span><span><u style='background:#22c55e'></u>Videos 640 MB</span><span><u style='background:#f59e0b'></u>Docs 210 MB</span><span><u style='background:#ec4899'></u>Voice 130 MB</span></div><div class='grp'>Storage by chat</div>${scr()}<div class='grp'>Call usage</div>${cr()}<div class='grp'>Network usage</div>${kv('db','Sent','124 MB')}${kv('db','Received','862 MB')}<div class='grp'>Media auto-download</div>${so('md','On mobile data','')}${so('wf','On Wi-Fi','')}${so('up','Media upload quality','')}${sw2('lq','Use less data for calls','')}<div class='grp'>Manage</div><button class='kv' data-cc='1'>${I(P.db)}<div><div class='k'>Clear cache</div><small>${SG.cc?'0 MB':'148 MB'}</small></div></button>`;
+if(PG=='h')h=`<div class='grp'>Help centre</div>${FQS.map((f,i)=>`<button class='kv' data-f='${i}'><div><div class='k'>${f[0]}</div>${FQ==i?`<small style='color:var(--ink);margin-top:6px;line-height:1.45'>${f[1]}</small>`:''}</div><span class='go' style='transform:rotate(${FQ==i?90:0}deg)'>${I(P.go)}</span></button>`).join('')}<div class='grp'>Contact us</div>${kv('ch','Email support','help@direct.app')}<div class='grp'>About</div>${kv('hp','Direct','Version 1.0.0')}${kv('lk','Privacy policy','Your chats are end-to-end encrypted')}`;
+$('sbd').innerHTML=h}
+$('sb').addEventListener('click',e=>{var b=e.target.closest('[data-st]');if(b){PG=b.dataset.st;FQ=-1;rg();$('phone').classList.add('sg')}});
+$('gbk').onclick=()=>$('phone').classList.remove('sg');
+$('sbd').addEventListener('click',e=>{var t=e.target,b;if(b=t.closest('[data-co]')){var k=b.dataset.co;SG[k]=(SG[k]+1)%CHO[k].length;ap()}else if(b=t.closest('[data-cw]')){SG[b.dataset.cw]=SG[b.dataset.cw]?0:1}else if(b=t.closest('[data-f]')){FQ=FQ==+b.dataset.f?-1:+b.dataset.f}else if(t.closest('[data-bk]'))SG.bk=1;else if(t.closest('[data-cc]'))SG.cc=1;else return;rg()});
+$('pb').addEventListener('click',e=>{if(e.target.closest('[data-tf]')){rt();$('phone').classList.add('tf')}else if(e.target.closest('[data-pv]')){rv();$('phone').classList.add('pv')}else if(e.target.closest('[data-ld]')){rd();$('phone').classList.add('ld')}});
+$('dbk').addEventListener('click',()=>{if($('phone').classList.contains('pr'))rp()});
+var CL={},CX=-1,MB=[412,356,298,244,120,96,70,52],CD=[['4 min',2],['12 min',72],['Missed',0],['7 min',44],['3 min',1.6]];
+function fm(m){return m>=1000?(m/1000).toFixed(1)+' GB':m+' MB'}
+function scr(){return chats.map((c,i)=>[i,CL[i]?0:(MB[i]||0)]).sort((a,b)=>b[1]-a[1]).map(x=>{var i=x[0],c=chats[i],m=x[1];return `<button class='kv' data-cs='${i}'>${av(c.a,40,c.g)}<div><div class='k'>${c.n}</div>${CX==i?`<small>Photos ${fm(Math.round(m*.45))} · Videos ${fm(Math.round(m*.35))} · Docs ${fm(Math.round(m*.12))} · Voice ${fm(Math.round(m*.08))}</small><small class='clr' data-cl='${i}'>Clear storage</small>`:''}</div><small class='tm'>${fm(m)}</small></button>`}).join('')}
+function cr(){var vo=0,vi=0;calls.forEach((c,i)=>{if(c[4])vi+=CD[i][1];else vo+=CD[i][1]});return `${kv('ph','Voice calls',vo.toFixed(1)+' MB')}${kv('vd','Video calls',vi.toFixed(1)+' MB')}`+calls.map((c,i)=>`<div class='kv'>${av(c[1],40,c[5]&&chats[0].g)}<div><div class='k'>${c[0]}</div><small>${c[4]?'Video':'Voice'} call · ${CD[i][0]}</small></div><small class='tm'>${CD[i][1]} MB</small></div>`).join('')}
+$('sbd').addEventListener('click',e=>{var c=e.target.closest('[data-cl]'),b=e.target.closest('[data-cs]');if(c){CL[+c.dataset.cl]=1;CX=-1}else if(b){var i=+b.dataset.cs;CX=CX==i?-1:i}else return;rg()});
+$('sb').addEventListener('click',e=>{if(e.target.closest('[data-acc]')){rp();$('phone').classList.add('pr')}});
+$('dbk').addEventListener('click',()=>rs());
+var STB='c';
+function rgs(){var t=0;MB.forEach((m,i)=>{if(!CL[i])t+=m});var ca=SG.cc?0:148,v=[['Photos',t*.45,'#4f6bff'],['Videos',t*.35,'#22c55e'],['Docs',t*.12,'#f59e0b'],['Voice',t*.08,'#ec4899'],['Cache',ca,'#9ca3af']];
+var h=`<div class='sc'><b>${fm(Math.round(t+ca))}</b><div class='sub'>used by Direct on this device</div><div class='bar'>${v.map(x=>`<i style='flex:${x[1]||0.001};background:${x[2]}'></i>`).join('')}</div><div class='lg3'>${v.map(x=>`<span><u style='background:${x[2]}'></u>${x[0]} <b>${fm(Math.round(x[1]))}</b></span>`).join('')}</div><button class='pill2' data-cc='1'>${SG.cc?'Cache cleared':'Clear cache · 148 MB'}</button></div><div class='seg'>${[['c','Chats'],['k','Calls'],['d','Data']].map(x=>`<button data-tb='${x[0]}' class='${STB==x[0]?'on':''}'>${x[1]}</button>`).join('')}</div>`;
+if(STB=='c'){var L=chats.map((c,i)=>[i,CL[i]?0:(MB[i]||0)]).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,L[0][1]);h+=`<div class='gc'>${L.map(x=>{var i=x[0],c=chats[i],m=x[1];return `<button class='sr' data-cs='${i}'>${av(c.a,40,c.g)}<div class='sm'><div class='sl'><span>${c.n}</span><span class='sz'>${fm(m)}</span></div><div class='mb'><i style='width:${Math.max(2,m/mx*100)}%'></i></div>${CX==i?`<div class='chips'>${[['Photos',.45,0],['Videos',.35,1],['Docs',.12,2],['Voice',.08,3]].map(p=>`<span><u style='background:${v[p[2]][2]}'></u>${p[0]} ${fm(Math.round(m*p[1]))}</span>`).join('')}</div><span class='clb' data-cl='${i}'>Clear storage</span>`:''}</div></button>`}).join('')}</div>`}
+else if(STB=='k'){var vo=0,vi=0,nv=0,nc=0;calls.forEach((c,i)=>{if(c[4]){vi+=CD[i][1];nv++}else{vo+=CD[i][1];nc++}});var m2=Math.max.apply(null,CD.map(d=>d[1]));h+=`<div class='stats'><div class='st'>${I(P.ph)}<b>${vo.toFixed(1)} MB</b><small>Voice calls · ${nc}</small></div><div class='st'>${I(P.vd)}<b>${vi.toFixed(1)} MB</b><small>Video calls · ${nv}</small></div></div><div class='grp'>Recent calls</div><div class='gc'>${calls.map((c,i)=>`<div class='sr'>${av(c[1],40,c[5]&&chats[0].g)}<div class='sm'><div class='sl'><span>${c[0]}</span><span class='sz'>${CD[i][1]} MB</span></div><div class='sub2'>${c[4]?'Video':'Voice'} call · ${CD[i][0]}</div><div class='mb'><i style='width:${Math.max(2,CD[i][1]/m2*100)}%;background:${c[4]?'#22c55e':'#4f6bff'}'></i></div></div></div>`).join('')}</div>`}
+else h+=`<div class='stats'><div class='st'><b>124 MB</b><small>Sent</small></div><div class='st'><b>862 MB</b><small>Received</small></div></div><div class='grp'>Media auto-download</div><div class='gc'>${so('md','On mobile data','')}${so('wf','On Wi-Fi','')}${so('up','Upload quality','')}</div><div class='grp'>Calls</div><div class='gc'>${sw2('lq','Use less data for calls','Lowers call quality on slow networks')}</div>`;
+return h}
+$('sbd').addEventListener('click',e=>{var b=e.target.closest('[data-tb]');if(b){STB=b.dataset.tb;rg()}});
+var DS=[252,720,0,444,186],CI=0;
+function DUR(i){var s=DS[i];return s?Math.floor(s/60)+' min'+(s%60?' '+s%60+' sec':''):'Missed'}
+function TT(){var s=DS.reduce((a,b)=>a+b,0);return Math.floor(s/60)+' min '+s%60+' sec'}
+function ft(x){x=x%1440;var h=Math.floor(x/60),m=x%60;return (h%12||12)+':'+('0'+m).slice(-2)+' '+(h<12?'AM':'PM')}
+function rci(i){CI=i;var c=calls[i],m=/(\d+):(\d+) (AM|PM)/.exec(c[3]),st=(parseInt(m[1],10)%12+(m[3]=='PM'?12:0))*60+parseInt(m[2],10),g=c[5]&&chats[0].g,ms=c[2]=='miss';$('ci').innerHTML=`<div class='hero'>${av(c[1],96,g)}<b>${c[0]}</b><small>${ms?'Missed':c[2]=='in'?'Incoming':'Outgoing'} ${c[4]?'video':'voice'} call</small></div><div class='acts'><button data-ca='a'>${I(P.ph)}<span>Audio</span></button><button data-ca='v'>${I(P.vd)}<span>Video</span></button></div><div class='grp'>Timing</div><div class='gc'><div class='kv'><div class='k'>Date</div><small class='tm'>${c[3].split(', ')[0]}</small></div><div class='kv'><div class='k'>Started</div><small class='tm'>${ft(st)}</small></div>${ms?'':`<div class='kv'><div class='k'>Ended</div><small class='tm'>${ft(Math.floor((st*60+DS[i])/60))}</small></div>`}<div class='kv'><div class='k'>${ms?'Result':'Talk time'}</div><small class='tm'>${ms?'Not answered':DUR(i)}</small></div></div>`}
+$('ab').addEventListener('click',e=>{var cb=e.target.closest('[data-cb]'),b=e.target.closest('[data-ci]');if(cb){var c=calls[+cb.dataset.cb];call(c[4]?'v':'a',{n:c[0],a:c[1],g:c[5]&&chats[0].g});return}if(b){rci(+b.dataset.ci);$('phone').classList.add('ci')}});
+$('cibk').onclick=()=>$('phone').classList.remove('ci');
+$('ci').addEventListener('click',e=>{var b=e.target.closest('[data-ca]');if(b){var c=calls[CI];call(b.dataset.ca,{n:c[0],a:c[1],g:c[5]&&chats[0].g})}});
+render("");
+</script>
+</body>
+</html>
